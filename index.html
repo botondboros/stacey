@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacey Matrix — How the world's top 50 companies manage their software developments</title>
+<meta name="description" content="Interactive dashboard plotting 50 of the world's most valuable companies on Ralph Stacey's matrix — five of them deliberately ignore the methodology their zone prescribes.">
+<meta name="author" content="Botond Boros">
+
+<!-- Open Graph (LinkedIn, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="How do the world's top 50 companies manage their software developments?">
+<meta property="og:description" content="Plotted on Ralph Stacey's matrix — five of them are deliberately ignoring the rules. Interactive dashboard exploring project management methodologies across the most valuable companies on Earth.">
+<meta property="og:image" content="https://botondboros.github.io/stacey-matrix/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://botondboros.github.io/stacey-matrix/">
+<meta property="og:site_name" content="Botond Boros — Analytical Dashboards">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How do the world's top 50 companies manage their software developments?">
+<meta name="twitter:description" content="Plotted on Ralph Stacey's matrix — five of them are deliberately ignoring the rules.">
+<meta name="twitter:image" content="https://botondboros.github.io/stacey-matrix/preview.png">
+<style>
+:root {
+  --bg-page: #FAFAF7;
+  --bg-card: #FFFFFF;
+  --bg-secondary: rgba(0,0,0,0.04);
+  --text-primary: #1A1A1A;
+  --text-secondary: #5F5E5A;
+  --border-tertiary: rgba(0,0,0,0.12);
+  --border-secondary: rgba(0,0,0,0.25);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: #1A1A19;
+    --bg-card: #232321;
+    --bg-secondary: rgba(255,255,255,0.06);
+    --text-primary: #F1EFE8;
+    --text-secondary: #B4B2A9;
+    --border-tertiary: rgba(255,255,255,0.15);
+    --border-secondary: rgba(255,255,255,0.30);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-tertiary);
+  border-radius: 12px;
+  padding: 1.75rem;
+}
+h1 { font-size: 22px; font-weight: 500; margin: 0 0 0.75rem; letter-spacing: -0.01em; line-height: 1.3; }
+.intro { font-size: 13px; color: var(--text-secondary); margin: 0 0 1.75rem; }
+h2 { font-size: 14px; font-weight: 500; margin: 1.75rem 0 0.75rem; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.04em; }
+text { font-family: inherit; }
+.ta { font-size: 11px; fill: var(--text-secondary); }
+.zn { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.zm { font-size: 9.5px; font-weight: 500; letter-spacing: 0.02em; opacity: 0.85; }
+.dt { font-size: 9.5px; fill: var(--text-primary); }
+.kt { font-size: 9.5px; fill: #854F0B; font-weight: 500; }
+.t-s { fill: #27500A; } .t-c { fill: #0C447C; } .t-x { fill: #633806; } .t-h { fill: #791F1F; }
+.dm { fill: var(--text-primary); }
+.km { fill: #BA7517; }
+.kr { fill: rgba(186,117,23,0.25); }
+.bg-s { fill: rgba(99,153,34,0.16); }
+.bg-c { fill: rgba(55,138,221,0.12); }
+.bg-x { fill: rgba(239,159,39,0.12); }
+.bg-h { fill: rgba(226,75,74,0.11); }
+.b-s { stroke: rgba(99,153,34,0.40); }
+.b-c { stroke: rgba(55,138,221,0.40); }
+.b-x { stroke: rgba(239,159,39,0.40); }
+@media (prefers-color-scheme: dark) {
+  .t-s { fill: #C0DD97; } .t-c { fill: #B5D4F4; } .t-x { fill: #FAC775; } .t-h { fill: #F7C1C1; }
+  .kt { fill: #FAC775; } .km { fill: #EF9F27; } .kr { fill: rgba(239,159,39,0.3); }
+  .bg-s { fill: rgba(192,221,151,0.18); } .bg-c { fill: rgba(181,212,244,0.16); }
+  .bg-x { fill: rgba(250,199,117,0.18); } .bg-h { fill: rgba(247,193,193,0.20); }
+  .b-s { stroke: rgba(192,221,151,0.55); } .b-c { stroke: rgba(181,212,244,0.55); } .b-x { stroke: rgba(250,199,117,0.55); }
+}
+.zone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0.5rem 0;
+}
+.zone-card {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border-left: 3px solid;
+}
+.zone-card h3 {
+  font-size: 12.5px;
+  font-weight: 600;
+  margin: 0 0 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.zone-card .method {
+  font-size: 11px;
+  font-weight: 500;
+  margin: 0 0 8px;
+  opacity: 0.85;
+}
+.zone-card .defn {
+  font-size: 12px;
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+.zc-s { background: rgba(99,153,34,0.10); border-color: #639922; }
+.zc-s h3, .zc-s .method { color: #27500A; }
+.zc-c { background: rgba(55,138,221,0.08); border-color: #378ADD; }
+.zc-c h3, .zc-c .method { color: #0C447C; }
+.zc-x { background: rgba(239,159,39,0.08); border-color: #EF9F27; }
+.zc-x h3, .zc-x .method { color: #633806; }
+.zc-h { background: rgba(226,75,74,0.07); border-color: #E24B4A; }
+.zc-h h3, .zc-h .method { color: #791F1F; }
+@media (prefers-color-scheme: dark) {
+  .zc-s { background: rgba(192,221,151,0.12); }
+  .zc-s h3, .zc-s .method { color: #C0DD97; }
+  .zc-c { background: rgba(181,212,244,0.10); }
+  .zc-c h3, .zc-c .method { color: #B5D4F4; }
+  .zc-x { background: rgba(250,199,117,0.12); }
+  .zc-x h3, .zc-x .method { color: #FAC775; }
+  .zc-h { background: rgba(247,193,193,0.12); }
+  .zc-h h3, .zc-h .method { color: #F7C1C1; }
+}
+.cuckoo-section {
+  margin-top: 1.25rem;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+}
+.cuckoo-section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  line-height: 1.45;
+  color: #854F0B;
+}
+.cuckoo-defn {
+  font-size: 12px;
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.cuckoo-list { list-style: none; padding: 0; margin: 0; }
+.cuckoo-list li {
+  padding: 9px 0;
+  border-top: 0.5px solid var(--border-tertiary);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.cuckoo-list li:first-child { border-top: none; padding-top: 0; }
+.cuckoo-list strong { color: var(--text-primary); font-weight: 600; }
+.cuckoo-list em { color: #854F0B; font-style: normal; font-weight: 500; }
+.cuckoo-marker { color: #BA7517; margin-right: 4px; }
+@media (prefers-color-scheme: dark) {
+  .cuckoo-section h3 { color: #FAC775; }
+  .cuckoo-list em { color: #FAC775; }
+  .cuckoo-marker { color: #EF9F27; }
+}
+.prov-list { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.prov-item {
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  border-left: 3px solid rgba(0,0,0,0.18);
+}
+.prov-q {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+.prov-a {
+  font-size: 12px;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.prov-a em { font-style: italic; color: var(--text-primary); opacity: 0.85; }
+@media (prefers-color-scheme: dark) {
+  .prov-item { border-left-color: rgba(255,255,255,0.20); }
+}
+.refs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.refs li {
+  padding: 7px 0;
+  border-top: 0.5px solid var(--border-tertiary);
+  line-height: 1.55;
+}
+.refs li:first-child { border-top: none; padding-top: 0; }
+.refs em { font-style: italic; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>How do the world's top 50 companies manage their software developments, given the level of chaos in their work?</h1>
+  <p class="intro">The Stacey Matrix classifies work by the combined degree of uncertainty in technology and requirements, helping organisations choose the right management approach for each problem type.</p>
+
+  <svg viewBox="0 0 620 620" role="img" aria-label="Stacey Matrix with concentric radial zones, 50 companies plotted, exceptions marked with a star" style="width:100%; height:auto; display:block;">
+    <title>Stacey Matrix, 50 companies, radial zones</title>
+    <desc>Simple (Waterfall/Kanban), Complicated (Stage-Gate), Complex (Agile), Chaotic (Design Thinking). Exceptions marked with star.</desc>
+    <rect class="bg-h" x="60" y="40" width="520" height="520"/>
+    <path class="bg-x" d="M 60 560 L 60 155 A 405 405 0 0 1 465 560 Z"/>
+    <path class="bg-c" d="M 60 560 L 60 285 A 275 275 0 0 1 335 560 Z"/>
+    <path class="bg-s" d="M 60 560 L 60 430 A 130 130 0 0 1 190 560 Z"/>
+    <path class="b-s" d="M 60 430 A 130 130 0 0 1 190 560" fill="none" stroke-width="0.5"/>
+    <path class="b-c" d="M 60 285 A 275 275 0 0 1 335 560" fill="none" stroke-width="0.5"/>
+    <path class="b-x" d="M 60 155 A 405 405 0 0 1 465 560" fill="none" stroke-width="0.5"/>
+    <line x1="60" y1="560" x2="585" y2="560" stroke="var(--border-secondary)" stroke-width="0.5"/>
+    <line x1="60" y1="560" x2="60" y2="35" stroke="var(--border-secondary)" stroke-width="0.5"/>
+    <polygon points="585,556 593,560 585,564" fill="var(--border-secondary)"/>
+    <polygon points="56,35 60,27 64,35" fill="var(--border-secondary)"/>
+    <text x="60" y="585" class="ta" text-anchor="middle">low</text>
+    <text x="585" y="585" class="ta" text-anchor="end">high</text>
+    <text x="320" y="605" class="ta" text-anchor="middle" font-weight="500">Degree of technology uncertainty →</text>
+    <text x="48" y="563" class="ta" text-anchor="end">low</text>
+    <text x="48" y="40" class="ta" text-anchor="end">high</text>
+    <text x="25" y="300" class="ta" text-anchor="middle" font-weight="500" transform="rotate(-90 25 300)">Degree of requirements uncertainty →</text>
+    <!-- Zone labels along the Y-axis edge, in empty space inside each band; methodology stacked below each zone name -->
+    <text x="72" y="440" class="zn t-s">SIMPLE</text>
+    <text x="72" y="453" class="zm t-s">Waterfall / Kanban</text>
+    <text x="72" y="305" class="zn t-c">COMPLICATED</text>
+    <text x="72" y="318" class="zm t-c">Stage-Gate</text>
+    <text x="72" y="175" class="zn t-x">COMPLEX</text>
+    <text x="72" y="188" class="zm t-x">Agile</text>
+    <text x="72" y="60" class="zn t-h">CHAOTIC</text>
+    <text x="72" y="73" class="zm t-h">Design Thinking</text>
+    <g id="dots"></g>
+  </svg>
+
+  <h2>Zones</h2>
+  <div class="zone-grid">
+    <div class="zone-card zc-s">
+      <h3>Simple</h3>
+      <p class="method">Waterfall / Kanban</p>
+      <p class="defn">Cause and effect are clear, and established best practices reliably solve the problem.</p>
+    </div>
+    <div class="zone-card zc-c">
+      <h3>Complicated</h3>
+      <p class="method">Stage-Gate</p>
+      <p class="defn">The problem requires expert analysis, but the answer can be engineered through structured phases and go/no-go gates.</p>
+    </div>
+    <div class="zone-card zc-x">
+      <h3>Complex</h3>
+      <p class="method">Agile</p>
+      <p class="defn">Many interdependent variables produce emergent behaviour, so the path forward is discovered through safe-to-fail experiments and iteration.</p>
+    </div>
+    <div class="zone-card zc-h">
+      <h3>Chaotic</h3>
+      <p class="method">Design Thinking</p>
+      <p class="defn">No predictable cause-and-effect relationship exists, so novel patterns are created through rapid action, reframing, and learning.</p>
+    </div>
+  </div>
+
+  <div class="cuckoo-section">
+    <h3><span class="cuckoo-marker">★</span>Exceptions who run a project management methodology different than their class according to the Stacey matrix</h3>
+    <ul class="cuckoo-list">
+      <li><strong>P&amp;G</strong> <em>(Simple → Design Thinking)</em> — Through its "Connect+Develop" open innovation model, P&amp;G runs FMCG product development as a prototype-and-iterate Design Thinking organisation, even though its manufacturing core remains plain Waterfall/Kanban.</li>
+      <li><strong>Berkshire Hathaway</strong> <em>(Complicated → no methodology)</em> — Buffett's holding model is radical decentralisation: each subsidiary (GEICO, BNSF, Dairy Queen) runs on its own internal logic, making the absence of any unified holding-level method the strategy itself.</li>
+      <li><strong>Toyota</strong> <em>(Complicated → Kanban)</em> — Toyota invented the Toyota Production System (Kanban, just-in-time, Lean) for its own plants, applying a Simple-zone toolkit to Complicated automotive engineering and then exporting it globally.</li>
+      <li><strong>Apple</strong> <em>(Complex → Stage-Gate)</em> — Apple's product launches use secretive, phased, hard-gate Stage-Gate discipline rather than continuous Agile iteration, applying a Complicated-zone method to a Complex consumer market where user expectations are inherently emergent.</li>
+      <li><strong>Disney</strong> <em>(Complex → Design Thinking)</em> — Disney's Imagineering division runs textbook Design Thinking — storyboard, prototype, user test, iterate — a Chaos-zone method that powers parks and IP development in the Complex zone.</li>
+    </ul>
+  </div>
+
+  <h2>Key insights</h2>
+  <div class="prov-list">
+    <div class="prov-item">
+      <p class="prov-q">Apple sits in the Complex zone but runs on Stage-Gate discipline. Why is it the world's most valuable company despite the methodology mismatch?</p>
+      <p class="prov-a">Apple separates two problems most companies conflate: <em>building</em> the product (Complicated — Stage-Gate works fine because Apple controls its supply chain end-to-end) and <em>shaping user expectations</em> (Complex — handled by marketing, PR, and the keynote theatre, not by engineering). The "wrong" methodology only looks wrong if you assume one method has to cover both fronts.</p>
+    </div>
+    <div class="prov-item">
+      <p class="prov-q">16 of these 50 companies are genuinely in the Complex zone, where Agile is the right fit. So why does Agile have such a bad reputation in most other companies?</p>
+      <p class="prov-a">Because most "Agile transformations" happen in companies that are actually in the Simple or Complicated zone — applying a Complex-zone method to predictable work. The result is more meetings without more learning, which gets called cargo-cult Agile. Agile didn't fail; the Stacey diagnosis was wrong before the adoption even started. Most consultancies sell the framework, very few sell the diagnosis that should precede it.</p>
+    </div>
+    <div class="prov-item">
+      <p class="prov-q">The frontier AI labs (OpenAI, Anthropic, SpaceX, xAI) all sit in the Chaos zone. Are they actually using Design Thinking?</p>
+      <p class="prov-a">Not in the workshop sense. What they do is closer to a continuous public experiment: ship an artifact (GPT-4, Claude, Starship), watch the reaction, reframe the problem, ship again. The whole public is the test panel, and the methodology is being invented while it's executed. No established framework cleanly describes this — which is itself the signal that something new is forming.</p>
+    </div>
+    <div class="prov-item">
+      <p class="prov-q">If Stage-Gate is the correct methodology for pharma, why do roughly half of Phase 3 clinical trials still fail?</p>
+      <p class="prov-a">Because pharma is methodologically Complicated but biologically Complex. Stage-Gate manages the <em>cost</em> of failure — by killing bad drugs early, before Phase 3 — but it doesn't reduce the underlying failure rate, because human biology is emergent. The methodology is correct; the expectation that "right method = predictable outcome" is what's wrong. Pharma's real moat isn't its process — it's that it can absorb $1–2B failures in stride.</p>
+    </div>
+    <div class="prov-item">
+      <p class="prov-q">Why isn't Microsoft listed as an exception?</p>
+      <p class="prov-a">Because Microsoft is the most successful methodology pluralist on the planet. Azure runs continuous deployment, Windows operates on a disciplined release cycle, Microsoft 365 shifted from Stage-Gate to continuous as its market moved from Complicated to Complex, and AI products iterate weekly. Most companies pick one method and apply it everywhere; Microsoft assigns each business unit the rules that fit its zone. That's a structural advantage, not a cuckoo.</p>
+    </div>
+  </div>
+
+  <h2>References</h2>
+  <ul class="refs">
+    <li>Stacey, R. D. (2007). <em>Strategic Management and Organisational Dynamics: The Challenge of Complexity to Ways of Thinking about Organisations</em> (5th ed.). Harlow: Prentice Hall / Pearson Education.</li>
+    <li>Stacey, R. D. (1996). <em>Strategic Management and Organisational Dynamics</em>. London: Pitman Publishing. — The original introduction of the Stacey diagram and the "agreement and certainty" framing.</li>
+    <li>Zimmerman, B. J. (2001). "Ralph Stacey's Agreement & Certainty Matrix." In Plsek, P., Lindberg, C., &amp; Zimmerman, B. J., <em>Edgeware: Insights from Complexity Science for Health Care Leaders</em>. VHA Inc. — The widely-circulated four-zone visual adaptation used in most modern teaching materials.</li>
+    <li>Schwaber, K. (2004). <em>Agile Project Management with Scrum</em>. Redmond: Microsoft Press. — Connects the Stacey diagram explicitly to software development and justifies Scrum/Agile as the appropriate response for the Complex zone.</li>
+    <li>Snowden, D. J., &amp; Boone, M. E. (2007). "A Leader's Framework for Decision Making." <em>Harvard Business Review</em>, 85(11), 68–76. — The Cynefin framework, a complementary lens that overlaps with Stacey on Complex and Chaotic work.</li>
+  </ul>
+</div>
+<script>
+const D=[
+['Walmart',4,4,'r',0],['Costco',8,6,'r',0],['Home Depot',6,12,'r',0],["McDonald's",14,5,'r',0],['Coca-Cola',10,14,'r',0],['PepsiCo',16,8,'r',0],['Nestlé',12,18,'r',0],['P&G',18,17,'r',1],
+['Saudi Aramco',28,4,'r',0],['Chevron',34,6,'l',0],['ExxonMobil',30,10,'r',0],['Shell',36,12,'l',0],['TSMC',50,10,'l',0],['ASML',52,14,'l',0],['Eli Lilly',42,16,'l',0],['J&J',40,20,'l',0],['Pfizer',46,22,'l',0],['AbbVie',43,25,'l',0],['Novo Nordisk',46,28,'l',0],['Broadcom',48,24,'l',0],
+['Visa',26,18,'r',0],['Mastercard',30,22,'r',0],['JPMorgan',26,28,'r',0],['Bank of America',30,32,'r',0],['UnitedHealth',32,38,'r',0],['ICBC',22,20,'r',0],['SAP',36,30,'l',0],['Oracle',34,36,'l',0],['Toyota',38,22,'l',1],['Berkshire H.',16,35,'r',1],
+['Nike',20,50,'r',0],['Disney',22,56,'r',1],['Apple',26,52,'r',1],['Adobe',32,46,'r',0],['Salesforce',38,46,'l',0],['Netflix',40,52,'l',0],['Samsung',42,40,'l',0],['Microsoft',44,50,'l',0],['Tencent',40,58,'l',0],['Amazon',46,44,'l',0],['Alphabet',44,54,'l',0],['Alibaba',46,58,'l',0],['Meta',52,50,'l',0],['ByteDance',48,60,'l',0],['NVIDIA',52,44,'l',0],['Tesla',50,52,'l',0],
+['SpaceX',62,64,'l',0],['Anthropic',68,72,'l',0],['OpenAI',76,76,'l',0],['xAI',84,86,'l',0]
+];
+const dots=document.getElementById('dots');
+const NS='http://www.w3.org/2000/svg';
+D.forEach(([n,x,y,s,k])=>{
+  const sx=60+x*5.2, sy=560-y*5.2;
+  if(k){
+    const r=document.createElementNS(NS,'circle');
+    r.setAttribute('cx',sx); r.setAttribute('cy',sy); r.setAttribute('r',6);
+    r.setAttribute('class','kr');
+    dots.appendChild(r);
+  }
+  const c=document.createElementNS(NS,'circle');
+  c.setAttribute('cx',sx); c.setAttribute('cy',sy);
+  c.setAttribute('r',k?3.5:2.5);
+  c.setAttribute('class',k?'km':'dm');
+  dots.appendChild(c);
+  const t=document.createElementNS(NS,'text');
+  const lbl=(k?'★ ':'')+n;
+  if(s==='r'){
+    t.setAttribute('x',sx+5); t.setAttribute('y',sy+3.5);
+  } else {
+    t.setAttribute('x',sx-5); t.setAttribute('y',sy+3.5);
+    t.setAttribute('text-anchor','end');
+  }
+  t.setAttribute('class',k?'kt':'dt');
+  t.textContent=lbl;
+  dots.appendChild(t);
+});
+</script>
+</body>
+</html>
